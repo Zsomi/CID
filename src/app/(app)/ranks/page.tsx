@@ -29,6 +29,8 @@ export default async function RanksPage() {
   ]);
 
   const actorLevel = context.character.rank.level;
+  const highestRankLevel = ranks[0]?.level ?? actorLevel;
+  const actorHasHighestRank = actorLevel === highestRankLevel;
 
   const rankCounts = new Map<string, number>();
   for (const character of characters) {
@@ -52,7 +54,11 @@ export default async function RanksPage() {
     }));
 
   const assignableRanks = ranks
-    .filter((rank) => rank.level < actorLevel)
+    .filter(
+      (rank) =>
+        rank.level < actorLevel ||
+        (actorHasHighestRank && rank.level === actorLevel),
+    )
     .map((rank) => ({
       id: rank.id,
       label: `${rank.name} (szint ${rank.level})`,
@@ -62,7 +68,7 @@ export default async function RanksPage() {
     <div>
       <PageHeader
         title="Rangok kiosztása"
-        description="Csak nálad alacsonyabb rangú karaktert módosíthatsz, és csak nálad alacsonyabb rangot oszthatsz ki. Minden változás bekerül az audit naplóba."
+        description="Csak nálad alacsonyabb rangú karakternek oszthatsz rangot. A legmagasabb rangot csak a legmagasabb rangú vezető adhatja ki. Minden változás bekerül az audit naplóba."
       />
 
       <div className="grid gap-6 lg:grid-cols-[360px_1fr]">

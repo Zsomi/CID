@@ -35,7 +35,11 @@ export function RankAssignForm({
         <Label htmlFor="targetCharacterId" className="field-label">
           Cél fiók / karakter
         </Label>
-        <Select name="targetCharacterId" required>
+        <Select
+          name="targetCharacterId"
+          required
+          items={targets.map(({ id, label }) => ({ value: id, label }))}
+        >
           <SelectTrigger id="targetCharacterId" className="h-9 w-full bg-background">
             <SelectValue placeholder="Válassz karaktert…" />
           </SelectTrigger>
@@ -53,7 +57,11 @@ export function RankAssignForm({
         <Label htmlFor="rankId" className="field-label">
           Új rang
         </Label>
-        <Select name="rankId" required>
+        <Select
+          name="rankId"
+          required
+          items={ranks.map(({ id, label }) => ({ value: id, label }))}
+        >
           <SelectTrigger id="rankId" className="h-9 w-full bg-background">
             <SelectValue placeholder="Válassz rangot…" />
           </SelectTrigger>

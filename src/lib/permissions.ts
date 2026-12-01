@@ -105,12 +105,14 @@ export type RankChangeCheck =
  * - a módosítónak RANK_ASSIGN joga kell legyen,
  * - saját magát nem módosíthatja,
  * - csak nálánál alacsonyabb rangú karaktert módosíthat,
- * - és csak nálánál alacsonyabb rangot adhat.
+ * - a legmagasabb rangú vezető a saját rangját is kioszthatja alacsonyabb
+ *   rangú karakternek.
  */
 export function canAssignRank(
   actor: ActorLike,
   target: TargetLike,
   nextRank: RankLike,
+  allowSameRank = false,
 ): RankChangeCheck {
   if (!hasPermission(actor.rank, "RANK_ASSIGN")) {
     return { ok: false, reason: "MISSING_PERMISSION" };
@@ -121,7 +123,10 @@ export function canAssignRank(
   if (target.rank.level >= actor.rank.level) {
     return { ok: false, reason: "TARGET_NOT_LOWER" };
   }
-  if (nextRank.level >= actor.rank.level) {
+  if (
+    nextRank.level > actor.rank.level ||
+    (nextRank.level === actor.rank.level && !allowSameRank)
+  ) {
     return { ok: false, reason: "RANK_NOT_LOWER" };
   }
   return { ok: true };

@@ -53,10 +53,19 @@ export async function assignRankAction(
     return { error: `${target.icName} már ezt a rangot viseli.` };
   }
 
+  const highestRank = await prisma.rank.findFirst({
+    orderBy: { level: "desc" },
+    select: { level: true },
+  });
+  const mayAssignHighestRank =
+    highestRank?.level === character.rank.level &&
+    nextRank.level === character.rank.level;
+
   const check = canAssignRank(
     { characterId: character.id, rank: character.rank },
     { characterId: target.id, rank: target.rank },
     nextRank,
+    mayAssignHighestRank,
   );
 
   if (!check.ok) {
