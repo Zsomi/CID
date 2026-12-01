@@ -1,0 +1,10 @@
+node_modules
+.next
+coverage
+out
+build
+src/generated
+package-lock.json
+next-env.d.ts
+CID.html
+CID nyomozati rendszer – projektterv.md

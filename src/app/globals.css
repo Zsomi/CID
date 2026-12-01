@@ -1,0 +1,312 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-cyan: var(--cyan);
+  --color-cyan-soft: var(--cyan-soft);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/*
+ * A régi CID.html sötét palettája tokeneken. Egyetlen téma van: nappali mód
+ * nincs, mert a szolgálati rendszer éjszakai használatra készült.
+ */
+:root {
+  color-scheme: dark;
+
+  --background: #060c14;
+  --foreground: #e2ecf5;
+
+  --card: #09131e;
+  --card-foreground: #e2ecf5;
+  --popover: #0b1826;
+  --popover-foreground: #e2ecf5;
+
+  --primary: #1396c2;
+  --primary-foreground: #ffffff;
+  --secondary: #0b1826;
+  --secondary-foreground: #d6e4f0;
+  --muted: #0c1b2a;
+  --muted-foreground: #8fa3b8;
+  --accent: #0f273f;
+  --accent-foreground: #ffffff;
+  --destructive: #e14b4b;
+
+  --border: #13273b;
+  --input: #193149;
+  --ring: #27c7f0;
+
+  --gold: #d4a84f;
+  --gold-soft: #f5d68a;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --cyan: #27c7f0;
+  --cyan-soft: #67e0ff;
+
+  --chart-1: #27c7f0;
+  --chart-2: #10b981;
+  --chart-3: #d4a84f;
+  --chart-4: #e14b4b;
+  --chart-5: #8fa3b8;
+
+  --radius: 0.5rem;
+
+  --sidebar: #08111b;
+  --sidebar-foreground: #d6e4f0;
+  --sidebar-primary: #1396c2;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #0f273f;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #122538;
+  --sidebar-ring: #27c7f0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    background-image:
+      radial-gradient(
+        ellipse 80% 50% at 50% -10%,
+        rgba(39, 199, 240, 0.08),
+        transparent 60%
+      ),
+      radial-gradient(
+        ellipse 60% 40% at 100% 0%,
+        rgba(212, 168, 79, 0.05),
+        transparent 55%
+      );
+    background-attachment: fixed;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"],
+  [role="textbox"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  ::selection {
+    background-color: rgba(39, 199, 240, 0.28);
+    color: #ffffff;
+  }
+}
+
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-lg border border-border bg-card/80 backdrop-blur-sm;
+  }
+
+  .panel-title {
+    @apply border-b border-border pb-3 text-sm font-bold tracking-wide text-foreground uppercase;
+  }
+
+  .field-label {
+    @apply text-xs font-semibold tracking-wide text-muted-foreground uppercase;
+  }
+}
+
+@keyframes auth-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes app-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-content-enter {
+  animation: app-page-enter 280ms ease-out both;
+}
+
+.page-content-enter > * {
+  animation: app-page-enter 320ms ease-out both;
+}
+
+.auth-page-enter {
+  animation: auth-page-enter 360ms ease-out both;
+}
+
+.auth-panel-enter {
+  animation: auth-page-enter 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.auth-panel-enter:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.auth-list-item {
+  animation: auth-page-enter 380ms ease-out both;
+}
+
+.auth-list-item:nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.auth-list-item:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.auth-list-item > span {
+  transition:
+    transform 180ms ease-out,
+    background-color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+.auth-list-item:hover > span {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--cyan) 55%, transparent);
+  background-color: color-mix(in oklab, var(--cyan) 18%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page-enter,
+  .auth-panel-enter,
+  .auth-list-item,
+  .page-content-enter,
+  .page-content-enter > * {
+    animation: none;
+  }
+
+  .auth-list-item > span {
+    transition: none;
+  }
+
+  .auth-list-item:hover > span {
+    transform: none;
+  }
+}
+
+.Toastify__toast-theme--dark.cid-toast {
+  min-height: 64px;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #09131e;
+  color: var(--foreground);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 28%);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.cid-toast .Toastify__toast-body {
+  padding: 8px 4px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.Toastify__toast--success.cid-toast {
+  border-color: color-mix(in oklab, var(--success) 42%, var(--border));
+}
+
+.Toastify__toast--error.cid-toast {
+  border-color: color-mix(in oklab, var(--destructive) 48%, var(--border));
+}
+
+.Toastify__toast--success.cid-toast .Toastify__toast-icon {
+  color: var(--success);
+}
+
+.Toastify__toast--error.cid-toast .Toastify__toast-icon {
+  color: #ff7777;
+}
+
+.Toastify__progress-bar--success {
+  background: var(--success);
+}
+
+.Toastify__progress-bar--error {
+  background: #ef6262;
+}
+
+@media (max-width: 480px) {
+  .Toastify__toast-container--top-right {
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}

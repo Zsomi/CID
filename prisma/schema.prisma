@@ -1,0 +1,263 @@
+// CID nyomozati rendszer – adatmodell (terv 4. fejezet)
+// Postgres + Prisma 7 (driver adapter: @prisma/adapter-pg)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Jogosultságok (terv 5. fejezet)
+// ---------------------------------------------------------------------------
+
+enum Permission {
+  DUTY_SELF
+  CASE_CREATE
+  CASE_EDIT_ANY
+  CASE_DELETE
+  DUTY_MANAGE_OTHERS
+  RANK_ASSIGN
+  AUDIT_VIEW
+  ACCOUNT_DELETE
+}
+
+enum CasePriority {
+  NORMAL
+  HIGH
+}
+
+enum CaseStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+enum DutyCloseReason {
+  SELF
+  LEADER
+  ACCOUNT_DELETED
+}
+
+enum AuditAction {
+  RANK_ASSIGNED
+  CASE_CREATED
+  CASE_UPDATED
+  CASE_STATUS_CHANGED
+  CASE_DELETED
+  CASE_NOTE_ADDED
+  CASE_NOTE_DELETED
+  CASE_ASSIGNEE_ADDED
+  CASE_ASSIGNEE_REMOVED
+  DUTY_STARTED
+  DUTY_CLOSED
+  CHARACTER_CREATED
+  CHARACTER_ARCHIVED
+  CHARACTER_DELETED
+  ACCOUNT_DELETED
+  OWNER_BOOTSTRAPPED
+}
+
+// ---------------------------------------------------------------------------
+// Auth.js (Discord OAuth, adatbázis-session)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  discordId     String?   @unique
+  passwordHash  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts   Account[]
+  sessions   Session[]
+  characters Character[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ---------------------------------------------------------------------------
+// Állomány
+// ---------------------------------------------------------------------------
+
+model Rank {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  level       Int
+  permissions Permission[] @default([])
+  isSystem    Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  characters Character[]
+
+  @@index([level])
+}
+
+model Character {
+  id         String    @id @default(cuid())
+  userId     String
+  icName     String
+  rankId     String
+  isActive   Boolean   @default(true)
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rank Rank @relation(fields: [rankId], references: [id], onDelete: Restrict)
+
+  casesCreated       Case[]         @relation("CaseCreator")
+  caseAssignments    CaseAssignee[]
+  caseNotes          CaseNote[]
+  dutySessions       DutySession[]  @relation("DutyOwner")
+  dutySessionsClosed DutySession[]  @relation("DutyClosedBy")
+  auditLogs          AuditLog[]     @relation("AuditActor")
+
+  @@unique([userId, icName])
+  @@index([rankId])
+}
+
+// ---------------------------------------------------------------------------
+// Nyomozati akták
+// ---------------------------------------------------------------------------
+
+model Case {
+  id          String       @id @default(cuid())
+  caseNumber  String       @unique
+  title       String
+  suspects    String       @default("")
+  priority    CasePriority @default(NORMAL)
+  status      CaseStatus   @default(OPEN)
+  details     String
+  createdById String
+  closedAt    DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  createdBy Character      @relation("CaseCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  assignees CaseAssignee[]
+  notes     CaseNote[]
+
+  @@index([status, priority])
+  @@index([createdAt])
+}
+
+model CaseAssignee {
+  caseId      String
+  characterId String
+  assignedAt  DateTime @default(now())
+
+  case      Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([caseId, characterId])
+  @@index([characterId])
+}
+
+model CaseNote {
+  id          String   @id @default(cuid())
+  caseId      String
+  authorId    String
+  body        String
+  evidenceUrl String?
+  createdAt   DateTime @default(now())
+
+  case   Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  author Character @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([caseId, createdAt])
+}
+
+// Sorozatszám évenként, hogy a CID-2026-0001 formátum ne ütközzön párhuzamos írásnál.
+model CaseCounter {
+  year  Int @id
+  value Int @default(0)
+}
+
+// ---------------------------------------------------------------------------
+// Duty
+// ---------------------------------------------------------------------------
+
+model DutySession {
+  id          String           @id @default(cuid())
+  characterId String
+  startedAt   DateTime         @default(now())
+  endedAt     DateTime?
+  closedById  String?
+  closeReason DutyCloseReason?
+  createdAt   DateTime         @default(now())
+
+  character Character  @relation("DutyOwner", fields: [characterId], references: [id], onDelete: Cascade)
+  closedBy  Character? @relation("DutyClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+
+  // A "karakterenként egyszerre egy nyitott session" szabályt egy
+  // részleges egyedi index adja az első migrációban:
+  //   CREATE UNIQUE INDEX ... WHERE "endedAt" IS NULL;
+  @@index([characterId, startedAt])
+  @@index([endedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Audit
+// ---------------------------------------------------------------------------
+
+model AuditLog {
+  id               String      @id @default(cuid())
+  actorCharacterId String?
+  action           AuditAction
+  entityType       String
+  entityId         String
+  metadata         Json?
+  createdAt        DateTime    @default(now())
+
+  actor Character? @relation("AuditActor", fields: [actorCharacterId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([actorCharacterId])
+}
