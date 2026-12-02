@@ -177,17 +177,6 @@
   }
 }
 
-@keyframes auth-page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes app-page-enter {
   from {
     opacity: 0;
@@ -207,58 +196,66 @@
   animation: app-page-enter 320ms ease-out both;
 }
 
-.auth-page-enter {
-  animation: auth-page-enter 360ms ease-out both;
-}
-
-.auth-panel-enter {
-  animation: auth-page-enter 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-.auth-panel-enter:nth-child(2) {
-  animation-delay: 90ms;
-}
-
-.auth-list-item {
-  animation: auth-page-enter 380ms ease-out both;
-}
-
-.auth-list-item:nth-child(2) {
-  animation-delay: 70ms;
-}
-
-.auth-list-item:nth-child(3) {
-  animation-delay: 140ms;
-}
-
-.auth-list-item > span {
+.auth-list-icon {
   transition:
     transform 180ms ease-out,
     background-color 180ms ease-out,
     border-color 180ms ease-out;
 }
 
-.auth-list-item:hover > span {
-  transform: translateY(-2px);
+.auth-list-item:hover .auth-list-icon {
+  transform: translateY(-1px) scale(1.03);
   border-color: color-mix(in oklab, var(--cyan) 55%, transparent);
   background-color: color-mix(in oklab, var(--cyan) 18%, transparent);
 }
 
+.auth-badge-hover {
+  transition: filter 200ms ease-out;
+}
+
+.auth-badge-hover:hover {
+  filter: drop-shadow(0 0 10px rgb(212 168 79 / 28%));
+}
+
+.auth-input {
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.auth-input::placeholder {
+  transition: opacity 200ms ease;
+}
+
+.auth-input:focus-visible {
+  background-color: rgb(25 49 73 / 42%);
+  box-shadow: 0 0 0 3px rgb(39 199 240 / 14%);
+}
+
+.auth-input:focus-visible::placeholder {
+  opacity: 0.6;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .auth-page-enter,
-  .auth-panel-enter,
-  .auth-list-item,
   .page-content-enter,
   .page-content-enter > * {
     animation: none;
   }
 
-  .auth-list-item > span {
+  .auth-list-icon,
+  .auth-badge-hover,
+  .auth-input,
+  .auth-input::placeholder {
     transition: none;
   }
 
-  .auth-list-item:hover > span {
+  .auth-list-item:hover .auth-list-icon {
     transform: none;
+  }
+
+  .auth-badge-hover:hover {
+    filter: none;
   }
 }
 
